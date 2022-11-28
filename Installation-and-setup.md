@@ -1,18 +1,15 @@
-# Installation and Setup
-
 ## Table of contents
 
-- [Installation and Setup](#installation-and-setup)
-  - [Table of contents](#table-of-contents)
-  - [Installation of STAR](#installation-of-star)
-    - [Download STAR](#download-star)
-      - [Download the latest release and decompress it](#download-the-latest-release-and-decompress-it)
-      - [Compile the tool with Linux](#compile-the-tool-with-linux)
-      - [Add the tool to the PATH variable](#add-the-tool-to-the-path-variable)
-    - [Download your genome](#download-your-genome)
-    - [Download scRNAseq whitespace files](#download-scrnaseq-whitespace-files)
-      - [BD Rhapsody whitespace files](#bd-rhapsody-whitespace-files)
-    - [Generate genome index files](#generate-genome-index-files)
+- [Table of contents](#table-of-contents)
+- [Installation of STAR](#installation-of-star)
+  - [Download STAR](#download-star)
+    - [Download the latest release and decompress it](#download-the-latest-release-and-decompress-it)
+    - [Compile the tool with Linux](#compile-the-tool-with-linux)
+    - [Add the tool to the PATH variable](#add-the-tool-to-the-path-variable)
+  - [Download your genome](#download-your-genome)
+  - [Download scRNAseq whitespace files](#download-scrnaseq-whitespace-files)
+    - [BD Rhapsody whitespace files](#bd-rhapsody-whitespace-files)
+  - [Generate genome index files](#generate-genome-index-files)
 
 ## Installation of STAR
 

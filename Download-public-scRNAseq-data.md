@@ -1,13 +1,10 @@
-# Downloading sequencing reads (publicly available)
-
 ## Table of Contents
 
-- [Downloading sequencing reads (publicly available)](#downloading-sequencing-reads-publicly-available)
-  - [Table of Contents](#table-of-contents)
-  - [Set up your SRA toolkit](#set-up-your-sra-toolkit)
-  - [Retrieve the SRA files](#retrieve-the-sra-files)
-  - [Convert the SRA accessions to FASTQ files](#convert-the-sra-accessions-to-fastq-files)
-    - [Troubleshooting](#troubleshooting)
+- [Table of Contents](#table-of-contents)
+- [Set up your SRA toolkit](#set-up-your-sra-toolkit)
+- [Retrieve the SRA files](#retrieve-the-sra-files)
+- [Convert the SRA accessions to FASTQ files](#convert-the-sra-accessions-to-fastq-files)
+  - [Troubleshooting](#troubleshooting)
 
 
 ## Set up your SRA toolkit

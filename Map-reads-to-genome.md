@@ -1,15 +1,15 @@
-# Map reads to the genome
-
-This process will be slightly different depending on the scRNAseq system you used, but a couple of example scripts are given below. Ensure that `STAR` is in your `PATH` variable (as shown [above](#add-the-tool-to-the-path-variable)).
-
 ## Table of Contents
 
-- [Map reads to the genome](#map-reads-to-the-genome)
-  - [Table of Contents](#table-of-contents)
+- [Table of Contents](#table-of-contents)
+- [Mapping reads to the genome](#mapping-reads-to-the-genome)
   - [BD Rhapsody](#bd-rhapsody)
   - [Drop-seq](#drop-seq)
 
-## BD Rhapsody
+## Mapping reads to the genome
+
+This process will be slightly different depending on the scRNAseq system you used, but a couple of example scripts are given below. Ensure that `STAR` is in your `PATH` variable (as shown [above](#add-the-tool-to-the-path-variable)).
+
+### BD Rhapsody
 
 `STARsolo_map_BDRhapsody.sh`
 
@@ -35,7 +35,7 @@ STAR \
   --soloCellFilter EmptyDrops_CR 3000 0.99 10 45000 90000 500 0.01 20000 0.01 10000
 ```
 
-## Drop-seq
+### Drop-seq
 
 `STARsolo_map_dropSeq.sh`
 
