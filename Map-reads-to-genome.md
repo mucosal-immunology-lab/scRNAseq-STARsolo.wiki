@@ -13,6 +13,20 @@ This process will be slightly different depending on the scRNAseq system you use
 
 * The second file, i.e. `_R2` (or similar), should be the first input file. This is because the barcode needs to be included with the second file (i.e. it is present in the `_R1` file).
 * The `genomeDir` variable shown below should be the path for your reference genome, and include the GTF file and indexed genome files created during [setup](./Installation-and-setup#download-your-genome).
+* The `seqDir` variable shown below should be the main parent folder that holds child folders containing your raw FASTQ files, your metadata etc. Perhaps something like this:
+
+```bash
+{path/to/sequencing/files}
+  |
+  |--- input # holds metadata, SRA accession numbers, etc.
+  |--- raw_fastq # holds the raw FASTQ files
+  |--- mapped_reads # empty folder for output of STAR function
+```
+
+* The `outFileNamePrefix` argument passed to `STAR` is both a file path and whatever you want your mapped read files to start with. Refer to the example of a looped bash script below to see how you can use a combination of the output directory and file name to automatically generate useful output files with the correct names.
+* If your FASTQ files are already decompressed (i.e. `.fastq` instead of `.fastq.gz`), you can remove the `--readFilesCommand` line from your call to `STAR`. The `zcat` option below essentially allows a "preview" of the contents of a `gzip` file without actually decompressing it.
+  * For gzipped files, you could also use `--readFilesCommand gunzip` to decompress everything first.
+  * For bzip2-compressed files, you could use `--readFilesCommand bunzip2 -c` to decompress.
 
 ### BD Rhapsody
 
@@ -25,10 +39,10 @@ genomeDir="{path_to_DB}/gencode/human"
 seqDir="{/path/to/sequencing/files}"
 
 STAR \
-  --outFileNamePrefix "${seqDir}/sample1" \
+  --outFileNamePrefix "${seqDir}/mapped_reads/sample1" \
   --genomeDir "${genomeDir}" \
   --runThreadN 20 \
-  --readFilesIn "${seqDir}/data/sample1_R2.fastq.gz" "${seqDir}/data/sample1_R1.fastq.gz" \
+  --readFilesIn "${seqDir}/raw_fastq/sample1_R2.fastq.gz" "${seqDir}/raw_fastq/sample1_R1.fastq.gz" \
   --readFilesCommand zcat \
   --sjdbGTFfile "${genomeDir}/gencode.v42.chr_patch_hapl_scaff.annotation.gtf" \
   --soloType CB_UMI_Complex \
