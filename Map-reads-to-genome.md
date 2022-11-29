@@ -73,7 +73,7 @@ while read SRA; do
   STAR \
     --outFileNamePrefix "${seqDir}/mapped_reads/${SRA}" \
     --genomeDir "${genomeDir}" \
-    --runThreadN 19 \
+    --runThreadN 20 \
     --readFilesIn "${seqDir}/raw_fastq/${SRA}_1.fastq" "${seqDir}/raw_fastq/${SRA}_2.fastq" \
     --sjdbGTFfile "${genomeDir}/gencode.v42.chr_patch_hapl_scaff.annotation.gtf" \
     --soloType Droplet \
