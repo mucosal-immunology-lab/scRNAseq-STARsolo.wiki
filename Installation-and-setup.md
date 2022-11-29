@@ -76,9 +76,12 @@ gunzip *
 
 For many scRNAseq systems, you are required to obtain whitespace files. For Drop-seq, this is not required, but an example of the process for the BD Rhapsody is explained below.
 
+A whitespace file, or barcode whitelist, is a list of all known barcode sequences that have been included in the assay kit and are available during preparation. 
+* For example, there are almost 1 million different combinations of the barcode sequences for the BD Rhapsody system.
+
 #### BD Rhapsody whitespace files
 
-The structure of the BD Rhapsody is explained [here](https://teichlab.github.io/scg_lib_structs/methods_html/BD_Rhapsody.html).
+The structure of the BD Rhapsody barcode sequences is explained [here](https://teichlab.github.io/scg_lib_structs/methods_html/BD_Rhapsody.html).
 
 STARsolo requires all 3 BD Rhapsody whitespace files.
 
