@@ -52,10 +52,10 @@ STAR \
   --readFilesIn "${seqDir}/sample1_R2_001.fastq.gz" "${seqDir}/sample1_R1_001.fastq.gz" \
   --readFilesCommand zcat \
   --sjdbGTFfile "${genomeDir}/gencode.v42.chr_patch_hapl_scaff.annotation.gtf" \
-  --soloType Droplet
+  --soloType Droplet \
   --soloCBwhitelist None  \
   --soloCBstart 1 \
-  --soloCBlen 12\
+  --soloCBlen 12 \
   --soloUMIstart 13 \
   --soloUMIlen 8
 ```
