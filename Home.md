@@ -1,6 +1,8 @@
-# Analysis of single-cell RNA sequencing data with STAR solo
+# Analysis of single-cell RNA sequencing data with STARsolo
 
-Here we will describe the process of downloading publicly available scRNAseq data from the SRA database, and subsequent processing with STAR solo.
+Here we will describe the pipeline for processing raw single-cell RNA sequencing reads with [STARsolo](https://github.com/alexdobin/STAR). 
+
+We also cover how to download publicly available scRNAseq data from the SRA database using the [SRA Toolkit](https://github.com/ncbi/sra-tools/wiki).
 
 ## Steps
 
