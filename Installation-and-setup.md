@@ -62,6 +62,12 @@ You need to download both the GTF file and FASTA (DNA) file for your species. Th
 An example using the human GRCh38.p13 GENCODE release 42:
 
 ```bash
+# Navigate to a database folder - perhaps on the project drive
+# Then create a gencode folder, and an organism folder if not present
+cd {path_to_db}
+mkdir gencode; cd gencode
+mkdir human; cd human
+
 # Download the GTF file
 wget https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_42/gencode.v42.chr_patch_hapl_scaff.annotation.gtf.gz
 
@@ -86,8 +92,7 @@ The structure of the BD Rhapsody barcode sequences is explained [here](https://t
 STARsolo requires all 3 BD Rhapsody whitespace files.
 
 ```bash
-# Navigate to a database folder - perhaps on the project drive
-cd path/to/db
+# Do this in the same database folder as your downloaded genomes
 wget https://teichlab.github.io/scg_lib_structs/data/BD_CLS1.txt
 wget https://teichlab.github.io/scg_lib_structs/data/BD_CLS2.txt
 wget https://teichlab.github.io/scg_lib_structs/data/BD_CLS3.txt
