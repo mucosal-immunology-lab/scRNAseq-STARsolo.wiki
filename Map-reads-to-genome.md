@@ -9,7 +9,10 @@
 
 This process will be slightly different depending on the scRNAseq system you used, but a couple of example scripts are given below. Ensure that `STAR` is in your `PATH` variable (as shown in the [setup](./Installation-and-setup#add-the-tool-to-the-path-variable)).
 
-Please note that the second file, i.e. `_R2` (or similar), should be the first input file. This is because the barcode needs to be included with the second file (i.e. it is present in the `_R1` file).
+**Things to note:**
+
+* The second file, i.e. `_R2` (or similar), should be the first input file. This is because the barcode needs to be included with the second file (i.e. it is present in the `_R1` file).
+* The `genomeDir` variable shown below should be the path for your reference genome, and include the GTF file and indexed genome files created during [setup](./Installation-and-setup#download-your-genome).
 
 ### BD Rhapsody
 
@@ -62,7 +65,7 @@ STAR \
   --soloUMIlen 8
 ```
 
-Or an example with a script to loop through multiple sequencing files using a text file that has a single SRA accession per line:
+Or an example with a script to loop through multiple sequencing files using a text file that has a single SRA accession per line is shown below.
 
 ```bash
 #!/bin/bash
