@@ -17,7 +17,7 @@ This process will be slightly different depending on the scRNAseq system you use
 #!/bin/bash
 
 genomeDir="{path_to_DB}/gencode/human"
-seqDir="/path/to/sequencing/files"
+seqDir="{/path/to/sequencing/files}"
 
 STAR \
   --outFileNamePrefix "${seqDir}/sample1" \
@@ -43,7 +43,7 @@ STAR \
 #!/bin/bash
 
 genomeDir="{path_to_DB}/gencode/human"
-seqDir="/path/to/sequencing/files"
+seqDir="{/path/to/sequencing/files}"
 
 STAR \
   --outFileNamePrefix "${seqDir}/sample1" \
@@ -58,4 +58,29 @@ STAR \
   --soloCBlen 12 \
   --soloUMIstart 13 \
   --soloUMIlen 8
+```
+
+Or an example with a script to loop through multiple sequencing files using a text file that has a single SRA accession per line:
+
+```bash
+#!/bin/bash
+
+genomeDir="{path_to_DB}/gencode/human"
+seqDir="{/path/to/sequencing/files}"
+
+while read SRA; do
+  echo $SRA
+  STAR \
+    --outFileNamePrefix "${seqDir}/mapped_reads/${SRA}" \
+    --genomeDir "${genomeDir}" \
+    --runThreadN 19 \
+    --readFilesIn "${seqDir}/raw_fastq/${SRA}_1.fastq" "${seqDir}/raw_fastq/${SRA}_2.fastq" \
+    --sjdbGTFfile "${genomeDir}/gencode.v42.chr_patch_hapl_scaff.annotation.gtf" \
+    --soloType Droplet \
+    --soloCBwhitelist None \
+    --soloCBstart 1 \
+    --soloCBlen 12 \
+    --soloUMIstart 13 \
+    --soloUMIlen 8
+done < "${seqDir}/input/SRA_accessions.txt"
 ```
