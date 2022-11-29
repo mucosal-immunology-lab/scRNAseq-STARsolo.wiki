@@ -53,7 +53,7 @@ STAR \
   --readFilesCommand zcat \
   --sjdbGTFfile "${genomeDir}/gencode.v42.chr_patch_hapl_scaff.annotation.gtf" \
   --soloType Droplet
-  --soloCBwhitelist none  \
+  --soloCBwhitelist None  \
   --soloCBstart 1 \
   --soloCBlen 12\
   --soloUMIstart 13 \
