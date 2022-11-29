@@ -7,7 +7,7 @@
 
 ## Mapping reads to the genome
 
-This process will be slightly different depending on the scRNAseq system you used, but a couple of example scripts are given below. Ensure that `STAR` is in your `PATH` variable (as shown [above](#add-the-tool-to-the-path-variable)).
+This process will be slightly different depending on the scRNAseq system you used, but a couple of example scripts are given below. Ensure that `STAR` is in your `PATH` variable (as shown in the [setup](./Installation-and-setup#add-the-tool-to-the-path-variable)).
 
 Please note that the second file, i.e. `_R2` (or similar), should be the first input file. This is because the barcode needs to be included with the second file (i.e. it is present in the `_R1` file).
 
