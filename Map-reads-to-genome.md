@@ -74,7 +74,7 @@ while read SRA; do
     --outFileNamePrefix "${seqDir}/mapped_reads/${SRA}" \
     --genomeDir "${genomeDir}" \
     --runThreadN 20 \
-    --readFilesIn "${seqDir}/raw_fastq/${SRA}_1.fastq" "${seqDir}/raw_fastq/${SRA}_2.fastq" \
+    --readFilesIn "${seqDir}/raw_fastq/${SRA}_2.fastq" "${seqDir}/raw_fastq/${SRA}_1.fastq" \
     --sjdbGTFfile "${genomeDir}/gencode.v42.chr_patch_hapl_scaff.annotation.gtf" \
     --soloType Droplet \
     --soloCBwhitelist None \
