@@ -121,6 +121,15 @@ while read SRA; do
   cp -r "${seqDir}/mapped_reads/${SRA}Solo.out/Gene/filtered" \
     "${seqDir}/mapped_reads/${SRA}Solo.out/Gene/raw" $exportDir
 done < "${seqDir}/input/ZuoWL_SRA.txt"
+
+# Gzip each file individually in a recursive manner through sub-folders
+cd "${seqDir}/export_dir"; gzip -r .
 ```
 
 The export directory can then be exported from the cluster for downstream processing, quality control, and analysis.
+
+You can do this quickly by navigating to the local folder you want to transfer the data into, and running the following command in the terminal and entering your password (specific for M3 Massive cluster &ndash; may be different on other systems):
+
+```bash
+scp -r {username}@m3.massive.org.au:{path_to_STARsolo_exportDir} .
+```
