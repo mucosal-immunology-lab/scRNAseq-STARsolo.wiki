@@ -4,6 +4,7 @@
 - [Mapping reads to the genome](#mapping-reads-to-the-genome)
   - [BD Rhapsody](#bd-rhapsody)
   - [Drop-seq](#drop-seq)
+- [Collect data for export](#collect-data-for-export)
 
 ## Mapping reads to the genome
 
@@ -102,4 +103,22 @@ while read SRA; do
     --soloUMIstart 13 \
     --soloUMIlen 8
 done < "${seqDir}/input/SRA_accessions.txt"
+```
+
+## Collect data for export
+
+We will now collect both the raw and filtered outputs from STARsolo using the following script (`get_files_for_export.sh`):
+
+```bash
+#!/bin/bash
+
+seqDir="{/path/to/sequencing/files}"
+
+while read SRA; do
+  echo $SRA
+  exportDir="${seqDir}/export_dir/${SRA}"
+  mkdir $exportDir
+  cp -r "${seqDir}/mapped_reads/${SRA}Solo.out/Gene/filtered" \
+    "${seqDir}/mapped_reads/${SRA}Solo.out/Gene/raw" $exportDir
+done < "${seqDir}/input/ZuoWL_SRA.txt"
 ```
