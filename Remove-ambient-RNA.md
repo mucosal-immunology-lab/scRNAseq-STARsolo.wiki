@@ -89,6 +89,31 @@ for (seq_id in list.files(base_fp)) {
 }
 ```
 
+At the end of this, your STARsolo data folder should have the following structure:
+
+```bash
+{starsolo_data_folder}
+  |
+  |---sample1
+  |     |
+  |     |---filtered
+  |     |   |---barcodes.tsv.gz
+  |     |   |---features.tsv.gz
+  |     |   |---matrix.mtx.gz
+  |     |
+  |     |---raw
+  |     |   |---barcodes.tsv.gz
+  |     |   |---features.tsv.gz
+  |     |   |---matrix.mtx.gz
+  |     |
+  |     |---soupX_corrected
+  |     |   |---barcodes.tsv.gz
+  |     |   |---features.tsv.gz
+  |     |   |---matrix.mtx.gz
+  |
+  |---sample2 etc.
+```
+
 ### SoupX steps explained
 
 (YET TO WRITE)
