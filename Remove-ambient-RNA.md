@@ -23,7 +23,7 @@ Therefore it is important to correct our count matrixes for cell-free (or ambien
 
 To achieve this goal, we will use a tool called SoupX. This tool profiles the "soup" (i.e. the empty droplets) &ndash; that is, the STARsolo raw outputs. It then estimates the cell-specific contamination fraction, and corrects the expression matrix accordingly. You can find more detail about this process [here](https://github.com/constantAmateur/SoupX).
 
-For this process, let's make sure our STARsolo output data in stored in the following way within our local project directory:
+For this process, let's make sure our STARsolo output data is stored in the following way within our local project directory:
 
 ```bash
 {starsolo_data_folder}
