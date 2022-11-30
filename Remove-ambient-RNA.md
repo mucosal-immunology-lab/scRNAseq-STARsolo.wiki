@@ -45,6 +45,12 @@ For this process, let's make sure our STARsolo output data is stored in the foll
 
 ### R script to loop SoupX
 
+**Note**: You will need to install `DropletUtils` from GitHub directly, using the `remotes` package:
+
+```R
+remotes::install_github('chris-mcginnis-ucsf/DoubletFinder')
+```
+
 The R script to loop through the SoupX decontamination step is provided here, and we will go into more detail below.
 
 ```R
