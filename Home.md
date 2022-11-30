@@ -9,3 +9,4 @@ We also cover how to download publicly available scRNAseq data from the SRA data
 * **[Initial installation and setup](./Installation-and-setup)**: here we discuss how to install STARsolo, and the process for downloading and indexing your genome files.
 * **[Downloading publicly available scRNAseq data](./Download-public-scRNAseq-data)**: a guide to downloading data from the NCBI SRA database using the SRA Toolkit.
 * **[Mapping reads to the genome](./Map-reads-to-genome)**: Use STARsolo scripts to map your scRNAseq reads to the indexed reference genomes.
+* **[Removal of ambient RNA](./Remove-ambient-RNA.md)**: Use SoupX to remove ambient RNA contamination from your expression matrix.
