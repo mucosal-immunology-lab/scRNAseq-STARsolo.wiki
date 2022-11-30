@@ -122,3 +122,5 @@ while read SRA; do
     "${seqDir}/mapped_reads/${SRA}Solo.out/Gene/raw" $exportDir
 done < "${seqDir}/input/ZuoWL_SRA.txt"
 ```
+
+The export directory can then be exported from the cluster for downstream processing, quality control, and analysis.
