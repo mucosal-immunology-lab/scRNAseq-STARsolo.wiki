@@ -82,7 +82,7 @@ for (seq_id in list.files(base_fp)) {
   # Use roundToInt to ensure you return an output integer matrix
   adj_matrix <- adjustCounts(soup_channel, roundToInt = TRUE)
   # Write the directory with corrected read counts
-  DropletUtils::write10xCounts(here('data', 'ZuoWL_2020', 'input', 'starsolo_data', seq_id, 'soupX_corrected'), adj_matrix)
+  DropletUtils::write10xCounts(here(base_fp, seq_id, 'soupX_corrected'), adj_matrix)
   # Gzip the files
   cmd <- paste0('cd ', here(base_fp, seq_id, 'soupX_corrected'), '; gzip -r .')
   system(cmd)
