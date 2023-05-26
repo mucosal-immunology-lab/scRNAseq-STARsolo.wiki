@@ -41,6 +41,8 @@ This can be done manually, or via the following code. It will create a number of
 split -l 32 full_accession_list.txt fasterq-dump- -a 1 --additional-suffix .txt
 ```
 
+Please confirm that your last accession line ends with an appropriate end-of-line marker (e.g. enter afterwards), otherwise the code below (`convert_fastq.sh`) will miss the last accession.
+
 An example of the split file would be (with filename `fq-dump-job-a`):
 
 ```bash
