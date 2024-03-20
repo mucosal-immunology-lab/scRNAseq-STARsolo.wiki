@@ -109,7 +109,12 @@ A whitespace file, or barcode whitelist, is a list of all known barcode sequence
 
 The structure of the BD Rhapsody barcode sequences is explained [here](https://teichlab.github.io/scg_lib_structs/methods_html/BD_Rhapsody.html).
 
-STARsolo requires all 3 BD Rhapsody whitespace files. Download the three files found here.
+STARsolo requires all 3 BD Rhapsody whitespace files. Download the three [files](./assets/01_BD_Rhapsody_Whitespace/BD_CLS1.txt).
+
+```bash
+# Download whitespace files from our GitHub
+wget -L https://github.com/mucosal-immunology-lab/scRNAseq-STARsolo.wiki.git/assets/01_BD_Rhapsody_Whitespace/
+```
 
 ### Generate genome index files
 
