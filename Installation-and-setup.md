@@ -9,6 +9,9 @@
   - [Download your genome](#download-your-genome)
   - [Download scRNAseq whitespace files](#download-scrnaseq-whitespace-files)
     - [BD Rhapsody whitespace files](#bd-rhapsody-whitespace-files)
+  - [CellRanger Filter](#cellranger-filter)
+    - [Installation of CellRanger](#installation-of-cellranger)
+    - [Run CellRanger filtering](#run-cellranger-filtering)
   - [Generate genome index files](#generate-genome-index-files)
 
 ## Installation of STAR
@@ -94,7 +97,7 @@ gunzip ./human/Homo_sapiens.GRCh38.$VERSION.gtf.gz
 Then run the script:
 
 ```bash
-# Run the script
+# Submit SBATCH job
 sbatch retrieve_assembly_human.sh
 ```
 
@@ -109,11 +112,122 @@ A whitespace file, or barcode whitelist, is a list of all known barcode sequence
 
 The structure of the BD Rhapsody barcode sequences is explained [here](https://teichlab.github.io/scg_lib_structs/methods_html/BD_Rhapsody.html).
 
-STARsolo requires all 3 BD Rhapsody whitespace files. Download the three [files](./assets/01_BD_Rhapsody_Whitespace/BD_CLS1.txt).
+STARsolo requires all 3 BD Rhapsody whitespace files. Download the three files.
 
 ```bash
+# Make a new folder to store your BD Rhapsody whitespace files inside your Databases folder
+mkdir BD_Rhapsody; cd BD_Rhapsody
+
 # Download whitespace files from our GitHub
-wget -L https://github.com/mucosal-immunology-lab/scRNAseq-STARsolo.wiki.git/assets/01_BD_Rhapsody_Whitespace/
+wget https://raw.githubusercontent.com/wiki/mucosal-immunology-lab/scRNAseq-STARsolo/assets/01_BD_Rhapsody_Whitespace/BD_CLS1.txt
+wget https://raw.githubusercontent.com/wiki/mucosal-immunology-lab/scRNAseq-STARsolo/assets/01_BD_Rhapsody_Whitespace/BD_CLS2.txt
+wget https://raw.githubusercontent.com/wiki/mucosal-immunology-lab/scRNAseq-STARsolo/assets/01_BD_Rhapsody_Whitespace/BD_CLS3.txt
+```
+
+### CellRanger Filter
+
+At this point we will filter our genome to remove certain biotypes of transcripts so that they cannot be considered during during.
+
+#### Installation of CellRanger
+
+We will begin by installing CellRanger using the provided [installation guide](https://www.10xgenomics.com/support/software/cell-ranger/latest/tutorials/cr-tutorial-in).
+
+A new directory should be created to house everything we need &ndash; having a dedicated folder called `tools` can be a good way to keep things organised.
+
+```bash
+# Navigate to your tools directory
+cd /home/user.name/mf33/tools
+
+# Make a new CellRanger directory
+mkdir cellranger; cd cellranger
+```
+
+Go to 10X Genomics' [download page for CellRanger](https://www.10xgenomics.com/support/software/cell-ranger/downloads#download-links), and fill out the download agreement. You will be immediately redirected back to the Downloads page, and provided with options for download. We will choose the `wget` option for the `tar.gz` compression.
+
+It will look something like below, except that it will have an expiry time and a key etc.
+
+```bash
+# Download using the link provided by 10X Genomics
+wget -O cellranger-8.0.0.tar.gz "https://cf.10xgenomics.com/releases/cell-exp/cellranger-8.0.0.tar.gz...etc."
+
+# Unpack the tarball
+tar -zxvf cellranger-8.0.0.tar.gz
+rm -rf cellranger-8.0.0.tar.gz
+
+# Add the folder to your PATH variable (via your .bashrc)
+echo 'export PATH=$PATH:/home/user.name/mf33/tools/cellranger/cellranger/cellranger-8.0.0/' >> ~/.bashrc
+```
+
+Now if you exit and re-enter the cluster, CellRanger will be installed and ready to go. You can test this by entering the command `cellranger`, and you should see the following usage statement:
+
+```bash
+cellranger cellranger-8.0.0
+
+Process 10x Genomics Gene Expression, Feature Barcode, and Immune Profiling data
+
+Usage: cellranger <COMMAND>
+
+Commands:
+  count           Count gene expression and/or feature barcode reads from a single sample and GEM well
+  multi           Analyze multiplexed data or combined gene expression/immune profiling/feature barcode data
+...
+```
+
+#### Run CellRanger filtering
+
+Next we need to make a new script file in the `ensembl` folder from above.
+
+```bash
+# Create a new script file for the CellRanger filtering
+touch cellranger_filter_human.sh
+```
+
+Add the following code to the script file:
+
+```bash
+#!/bin/bash
+#SBATCH --account=mf33
+#SBATCH --no-requeue
+#SBATCH --ntasks=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --cpus-per-task=16
+#SBATCH --mem=64G
+#SBATCH -t 24:00:00
+#SBATCH --job-name=CellRanger_Create_Index
+
+VERSION=111
+cd human
+cellranger mkgtf Homo_sapiens.GRCh38.$VERSION.gtf Homo_sapiens.GRCh38.$VERSION.filtered.gtf \
+                   --attribute=gene_biotype:protein_coding \
+                   --attribute=gene_biotype:lncRNA \
+                   --attribute=gene_biotype:antisense \
+                   --attribute=gene_biotype:IG_LV_gene \
+                   --attribute=gene_biotype:IG_V_gene \
+                   --attribute=gene_biotype:IG_V_pseudogene \
+                   --attribute=gene_biotype:IG_D_gene \
+                   --attribute=gene_biotype:IG_J_gene \
+                   --attribute=gene_biotype:IG_J_pseudogene \
+                   --attribute=gene_biotype:IG_C_gene \
+                   --attribute=gene_biotype:IG_C_pseudogene \
+                   --attribute=gene_biotype:TR_V_gene \
+                   --attribute=gene_biotype:TR_V_pseudogene \
+                   --attribute=gene_biotype:TR_D_gene \
+                   --attribute=gene_biotype:TR_J_gene \
+                   --attribute=gene_biotype:TR_J_pseudogene \
+                   --attribute=gene_biotype:TR_C_gene
+
+sleep 0.5
+
+cellranger mkref --genome=Homo_sapiens_GRCh38 \
+		 --fasta=Homo_sapiens.GRCh38.dna_sm.primary_assembly.fa \
+		 --genes=Homo_sapiens.GRCh38.$VERSION.filtered.gtf
+```
+
+And then submit the script as an SBATCH job. This can take several hours to run.
+
+```bash
+# Submit SBATCH job
+sbatch cellranger_filter_human.sh
 ```
 
 ### Generate genome index files
