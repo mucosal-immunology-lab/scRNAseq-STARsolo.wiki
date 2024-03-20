@@ -55,27 +55,47 @@ which STAR
 
 ### Download your genome
 
-Download the relevant species genome from GENCODE (recommended &ndash; [https://www.gencodegenes.org/](https://www.gencodegenes.org/)) or ENSEMBL (latest release &ndash; [http://ftp.ensembl.org/pub/release-108/](http://ftp.ensembl.org/pub/release-108/)).
+Download the relevant species genome from ENSEMBL. You need to download both the FASTA (DNA) file and GTF file for your species. The most comprehensive annotations for your species is highly recommended (with soft masking).
 
-You need to download both the GTF file and FASTA (DNA) file for your species. The most comprehensive annotations for your species is highly recommended.
-
-An example using the human GRCh38.p13 GENCODE release 42:
+An example for the **human genome**, we will create a new folder for our ENSEMBL genome files, and then prepare an SBATCH script to retrieve the appropriate files.
 
 ```bash
 # Navigate to a database folder - perhaps on the project drive
-# Then create a gencode folder, and an organism folder if not present
 cd {path_to_db}
-mkdir gencode; cd gencode
-mkdir human; cd human
+mkdir ensembl; cd ensembl
+mkdir human
 
-# Download the GTF file
-wget https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_42/gencode.v42.chr_patch_hapl_scaff.annotation.gtf.gz
+# Create a blank script file
+touch retrieve_assembly_human.sh
+```
 
-# Download the FASTA file
-wget https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_42/GRCh38.p13.genome.fa.gz
+Add the following code to the script file:
 
-# Decompress everything
-gunzip *
+```bash
+#!/bin/bash
+#SBATCH --job-name=Assembly_Retrieve
+#SBATCH --account=mf33
+#SBATCH --time=1:00:00
+#SBATCH --mem-per-cpu=6G
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=2
+#SBATCH --partition=genomics
+#SBATCH --qos=genomics
+
+#!/bin/bash
+
+VERSION=111
+wget -L ftp://ftp.ensembl.org/pub/release-$VERSION/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna_sm.primary_assembly.fa.gz -P human
+wget -L ftp://ftp.ensembl.org/pub/release-$VERSION/gtf/homo_sapiens/Homo_sapiens.GRCh38.$VERSION.gtf.gz -P human
+gunzip ./human/Homo_sapiens.GRCh38.dna_sm.primary_assembly.fa.gz
+gunzip ./human/Homo_sapiens.GRCh38.$VERSION.gtf.gz
+```
+
+Then run the script:
+
+```bash
+# Run the script
+sbatch retrieve_assembly_human.sh
 ```
 
 ### Download scRNAseq whitespace files
@@ -89,14 +109,7 @@ A whitespace file, or barcode whitelist, is a list of all known barcode sequence
 
 The structure of the BD Rhapsody barcode sequences is explained [here](https://teichlab.github.io/scg_lib_structs/methods_html/BD_Rhapsody.html).
 
-STARsolo requires all 3 BD Rhapsody whitespace files.
-
-```bash
-# Do this in the same database folder as your downloaded genomes
-wget https://teichlab.github.io/scg_lib_structs/data/BD_CLS1.txt
-wget https://teichlab.github.io/scg_lib_structs/data/BD_CLS2.txt
-wget https://teichlab.github.io/scg_lib_structs/data/BD_CLS3.txt
-```
+STARsolo requires all 3 BD Rhapsody whitespace files. Download the three files found here.
 
 ### Generate genome index files
 
