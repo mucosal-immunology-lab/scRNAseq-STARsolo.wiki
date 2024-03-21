@@ -3,6 +3,8 @@
 - [Table of Contents](#table-of-contents)
 - [Mapping reads to the genome](#mapping-reads-to-the-genome)
   - [BD Rhapsody](#bd-rhapsody)
+    - [BD Rhapsody Enhanced Beads](#bd-rhapsody-enhanced-beads)
+    - [Original BD Rhapsody Beads](#original-bd-rhapsody-beads)
   - [Drop-seq](#drop-seq)
 - [Collect data for export](#collect-data-for-export)
 
@@ -31,53 +33,141 @@ This process will be slightly different depending on the scRNAseq system you use
 
 ### BD Rhapsody
 
-`STARsolo_map_BDRhapsody.sh`
+BD Rhapsody changed the structure of their adapters in 2022 to the new Enhanced Beads, which have a slightly different oligo design. You should double check which version of beads the scRNAseq was performed with.
+
+#### BD Rhapsody Enhanced Beads
+
+Navigate to your project folder and create a new SBATCH script.
+
+```bash
+# Create new script file
+touch STARsolo_map_BDRhapsody.sh`
+```
+
+Then add the following code to the script. Fill in the following information:
+
+* `genomeDir`: this is the full path to the genome you created during setup.
+* `whitelistDir`: this is the full path to the downloaded whitelist files.
+* `dir`: this is full path to the project directory.
+* `fastq_dir`: this is the full path to the raw FASTQ files.
+
+Double check that your files are named appropriately for the code. Adjust accordingly if required. For reference, the files being used in the example below look like this:
+
+```bash
+Sample1_R1.fastq.gz Sample1_R2.fastq.gz
+Sample2_R1.fastq.gz Sample2_R2.fastq.gz
+...
+```
 
 ```bash
 #!/bin/bash
+#SBATCH --account=mf33
+#SBATCH --no-requeue
+#SBATCH --ntasks=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --cpus-per-task=16
+#SBATCH --mem=64G
+#SBATCH -t 24:00:00
+#SBATCH --job-name=scRNAseq_BD_Rhapsody_Align
 
-genomeDir="{path_to_DB}/gencode/human"
-seqDir="{/path/to/sequencing/files}"
+# Load STAR
+module load star/2.7.10b
 
+genomeDir=""
+whitelistDir=""
+dir=""
+fastq_dir=""
+
+while read SRA; do
+	echo $SRA
+	STAR \
+        --runThreadN 16 \
+        --runMode alignReads\
+        --genomeDir $genomeDir \
+        --readFilesIn "${fastq_dir}/${SRA}_R2.fastq.gz" "${fastq_dir}/${SRA}_R1.fastq.gz" \
+        --readFilesCommand zcat \
+        --outFileNamePrefix "${dir}/mapped_reads/${SRA}" \
+        --soloType CB_UMI_Complex \
+        --soloCBmatchWLtype EditDist_2 \
+        --soloCBwhitelist "${whitelistDir}/BD_CLS1.txt" "${whitelistDir}/BD_CLS2.txt" "${whitelistDir}/BD_CLS3.txt" \
+        --soloCBposition 2_0_2_8 2_13_2_21 3_1_3_9 \
+        --soloUMIposition 3_10_3_17  \
+        --soloAdapterSequence NNNNNNNNNGTGANNNNNNNNNGACA \
+        --soloCellFilter EmptyDrops_CR \
+        --soloFeatures Gene GeneFull_Ex50pAS Velocyto \
+        --outSAMtype None
+
+sleep 0.5
+done < "${dir}/Samplesheet.txt"
+```
+
+Create the sample sheet file, and fill out the sample base names.
+
+```bash
+# Create a sample sheet
+touch Samplesheet.txt
+nano Samplesheet.txt
+```
+
+It should look something like this:
+
+```
+Sample1
+Sample2
+...
+```
+
+Now we can submit the job.
+
+```bash
+# Create the empty mapped_reads folder
+mkdir mapped_reads
+
+sbatch STARsolo_map_BDRhapsody.sh
+```
+
+#### Original BD Rhapsody Beads
+
+Use the same steps as above, but change the STAR command accordingly:
+
+```bash
 STAR \
-  --outFileNamePrefix "${seqDir}/mapped_reads/sample1" \
+  --runThreadN 16 \
+  --runMode alignReads \
   --genomeDir "${genomeDir}" \
-  --runThreadN 20 \
-  --readFilesIn "${seqDir}/raw_fastq/sample1_R2.fastq.gz" "${seqDir}/raw_fastq/sample1_R1.fastq.gz" \
+  --readFilesIn "${fastq_dir}/${SRA}_R2.fastq.gz" "${fastq_dir}/${SRA}_R1.fastq.gz" \
   --readFilesCommand zcat \
-  --sjdbGTFfile "${genomeDir}/gencode.v42.chr_patch_hapl_scaff.annotation.gtf" \
+  --outFileNamePrefix "${dir}/mapped_reads/${SRA}" \
   --soloType CB_UMI_Complex \
   --soloCBmatchWLtype 1MM \
   --soloCBwhitelist "${genomeDir}/BD_CLS1.txt" "${genomeDir}/BD_CLS2.txt" "${genomeDir}/BD_CLS3.txt" \
   --soloUMIlen 8 \
   --soloCBposition 0_0_0_8 0_21_0_29 0_43_0_51 \
   --soloUMIposition 0_52_0_59 \
-  --soloCellFilter EmptyDrops_CR 3000 0.99 10 45000 90000 500 0.01 20000 0.01 10000
+  --soloCellFilter Gene GeneFull_Ex50pAS Velocyto \
+  --outSAMtype None
 ```
 
 ### Drop-seq
 
-`STARsolo_map_dropSeq.sh`
+Use the same steps as above, but change the STAR command accordingly:
 
 ```bash
-#!/bin/bash
-
-genomeDir="{path_to_DB}/gencode/human"
-seqDir="{/path/to/sequencing/files}"
-
 STAR \
-  --outFileNamePrefix "${seqDir}/sample1" \
+  --runThreadN 16 \
+  --runMode alignReads \
   --genomeDir "${genomeDir}" \
-  --runThreadN 19 \
-  --readFilesIn "${seqDir}/sample1_R2_001.fastq.gz" "${seqDir}/sample1_R1_001.fastq.gz" \
+  --readFilesIn "${fastq_dir}/${SRA}_R2.fastq.gz" "${fastq_dir}/${SRA}_R1.fastq.gz" \
   --readFilesCommand zcat \
-  --sjdbGTFfile "${genomeDir}/gencode.v42.chr_patch_hapl_scaff.annotation.gtf" \
+  --outFileNamePrefix "${dir}/mapped_reads/${SRA}" \
   --soloType Droplet \
-  --soloCBwhitelist None  \
+  --soloCBwhitelist None \
   --soloCBstart 1 \
   --soloCBlen 12 \
   --soloUMIstart 13 \
-  --soloUMIlen 8
+  --soloUMIlen 13 \
+  --soloCellFilter Gene GeneFull_Ex50pAS Velocyto \
+  --outSAMtype None
 ```
 
 Or an example with a script to loop through multiple sequencing files using a text file that has a single SRA accession per line is shown below.
@@ -107,23 +197,10 @@ done < "${seqDir}/input/SRA_accessions.txt"
 
 ## Collect data for export
 
-We will now collect both the raw and filtered outputs from STARsolo using the following script (`get_files_for_export.sh`):
+We will now collect both the raw and filtered outputs from STARsolo using the following script (`collect_for_export.sh`):
 
 ```bash
-#!/bin/bash
 
-seqDir="{/path/to/sequencing/files}"
-
-while read SRA; do
-  echo $SRA
-  exportDir="${seqDir}/export_dir/${SRA}"
-  mkdir $exportDir
-  cp -r "${seqDir}/mapped_reads/${SRA}Solo.out/Gene/filtered" \
-    "${seqDir}/mapped_reads/${SRA}Solo.out/Gene/raw" $exportDir
-done < "${seqDir}/input/ZuoWL_SRA.txt"
-
-# Gzip each file individually in a recursive manner through sub-folders
-cd "${seqDir}/export_dir"; gzip -r .
 ```
 
 The export directory can then be exported from the cluster for downstream processing, quality control, and analysis.

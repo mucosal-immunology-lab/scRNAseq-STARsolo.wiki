@@ -247,18 +247,42 @@ The basic options to generate your genome index are as follows:
 
 You will need to create the genome directory (`genomeDir`) prior to generating the genome index. Ensure that `STAR` is in your `PATH` variable (as shown [above](#add-the-tool-to-the-path-variable)), and that you have sufficient CPUs available (otherwise edit script accordingly).
 
-An example of this process (for the human genome) is as follows (`human_genome_index.sh`):
+An example of this process (for the human genome) is as follows (`genome_index78_human.sh`). The sequencing with the BD Rhapsody at least gives us read lengths of 78bp, so we need to use 77 for the `--sjdbOverhang` argument.
+
+* The `genomeFastaFiles` and `--sjdbGTFfile` arguments we are setting relate to the CellRanger-filtered files we just created above. As specified in that step, the filtered outputs were placed in a folder called `Homo_sapiens_GRCh38`. Inside that, the genome file is stored inside `fasta`, and the filtered GTF file is stored inside `genes`.
+* Just ensure that you have extracted the genes.gtf file &ndash; STAR will throw an error otherwise.
+* The reason we go so high with the RAM here (supplied to the `--mem` argument for SBATCH) is by request from M3 Massive &ndash; we should aim to use a proportionate amount of RAM compared to the number of CPUs we request. I.e. there are 48 cores and 320GB RAM per node on the genomics partition, so if we are using half of the cores, we should also use half of the available RAM. This assists the scheduler with assigning when jobs can run.
+
+```bash
+# Extract GTF file
+gunzip human/Homo_sapiens_GRCh38/genes/genes.gtf.gz
+```
 
 ```bash
 #!/bin/bash
+#SBATCH --account=mf33
+#SBATCH --no-requeue
+#SBATCH --ntasks=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --cpus-per-task=24
+#SBATCH --mem=160G
+#SBATCH -t 4:00:00
+#SBATCH --partition=genomics
+#SBATCH --qos=genomics
+#SBATCH --job-name=scRNAseq_Genome_Assemble78
 
-genomeDir="{path_to_DB}/gencode/human"
+# Load STAR
+module load star/2.7.10b
+
+genomeDir="/home/mmacowan/mf33/Databases/ensembl/human"
+
+mkdir -p "${genomeDir}/STARgenomeIndex78"
 
 STAR \
-  --runThreadN 20 \
-  --genomeDir "${genomeDir}" \
+  --runThreadN 24 \
+  --genomeDir "${genomeDir}/STARgenomeIndex78/" \
   --runMode genomeGenerate \
-  --genomeFastaFiles "${genomeDir}/GRCh38.p13.genome.fa" \
-  --sjdbGTFfile "${genomeDir}/gencode.v42.chr_patch_hapl_scaff.annotation.gtf" \
-  --sjdbOverhang 99
+  --genomeFastaFiles "${genomeDir}/Homo_sapiens_GRCh38/fasta/genome.fa" \
+  --sjdbGTFfile "${genomeDir}/Homo_sapiens_GRCh38/genes/genes.gtf" \
+  --sjdbOverhang 77
 ```
