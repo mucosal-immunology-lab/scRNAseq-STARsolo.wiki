@@ -144,7 +144,8 @@ STAR \
   --soloUMIlen 8 \
   --soloCBposition 0_0_0_8 0_21_0_29 0_43_0_51 \
   --soloUMIposition 0_52_0_59 \
-  --soloCellFilter Gene GeneFull_Ex50pAS Velocyto \
+  --soloCellFilter EmptyDrops_CR \
+  --soloFeatures Gene GeneFull_Ex50pAS Velocyto \
   --outSAMtype None
 ```
 
@@ -166,7 +167,8 @@ STAR \
   --soloCBlen 12 \
   --soloUMIstart 13 \
   --soloUMIlen 13 \
-  --soloCellFilter Gene GeneFull_Ex50pAS Velocyto \
+  --soloCellFilter EmptyDrops_CR \
+  --soloCellFeatures Gene GeneFull_Ex50pAS Velocyto \
   --outSAMtype None
 ```
 
@@ -191,7 +193,9 @@ while read SRA; do
     --soloCBstart 1 \
     --soloCBlen 12 \
     --soloUMIstart 13 \
-    --soloUMIlen 8
+    --soloUMIlen 8 \
+    --soloCellFilter EmptyDrops_CR \
+    --soloCellFeatures Gene GeneFull_Ex50pAS Velocyto
 done < "${seqDir}/input/SRA_accessions.txt"
 ```
 
