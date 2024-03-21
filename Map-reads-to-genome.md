@@ -41,7 +41,7 @@ Navigate to your project folder and create a new SBATCH script.
 
 ```bash
 # Create new script file
-touch STARsolo_map_BDRhapsody.sh`
+touch STARsolo_map_BDRhapsody.sh
 ```
 
 Then add the following code to the script. Fill in the following information:
