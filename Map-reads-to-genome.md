@@ -243,7 +243,7 @@ done < "${dir}/Samplesheet.txt"
 cd "${dir}/export_files"; parallel -j8 gzip -r ::: *
 
 # Create a tarball of the output files for easier export
-tar -zcvf export_files.tar.gz export_files/
+tar -zcvf export_files.tar.gz export_files
 ```
 
 The export tarball can then be exported from the cluster for downstream processing, quality control, and analysis. You can do this quickly by using an FTP client such as FileZilla.
