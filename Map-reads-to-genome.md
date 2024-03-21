@@ -247,3 +247,9 @@ tar -zcvf export_files.tar.gz export_files
 ```
 
 The export tarball can then be exported from the cluster for downstream processing, quality control, and analysis. You can do this quickly by using an FTP client such as FileZilla.
+
+Once you have transferred the files to your local computer, you can extract the tarball using the following command.
+
+```bash
+tar -zxvf export_files.tar.gz
+```
