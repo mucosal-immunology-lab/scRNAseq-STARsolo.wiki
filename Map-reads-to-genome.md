@@ -139,7 +139,7 @@ STAR \
   --readFilesCommand zcat \
   --outFileNamePrefix "${dir}/mapped_reads/${SRA}" \
   --soloType CB_UMI_Complex \
-  --soloCBmatchWLtype 1MM \
+  --soloCBmatchWLtype EditDist_2 \
   --soloCBwhitelist "${genomeDir}/BD_CLS1.txt" "${genomeDir}/BD_CLS2.txt" "${genomeDir}/BD_CLS3.txt" \
   --soloUMIlen 8 \
   --soloCBposition 0_0_0_8 0_21_0_29 0_43_0_51 \
