@@ -201,16 +201,49 @@ done < "${seqDir}/input/SRA_accessions.txt"
 
 ## Collect data for export
 
-We will now collect both the raw and filtered outputs from STARsolo using the following script (`collect_for_export.sh`):
+We will now collect both the raw and filtered outputs from STARsolo using the following script (`collect_for_export.sh`), created within the main project directory.
+
+* `dir`: this is full path to the project directory.
 
 ```bash
-
+# Create a new script file
+touch collect_for_export.sh
+nano collect_for_export.sh
 ```
-
-The export directory can then be exported from the cluster for downstream processing, quality control, and analysis.
-
-You can do this quickly by navigating to the local folder you want to transfer the data into, and running the following command in the terminal and entering your password (specific for M3 Massive cluster &ndash; may be different on other systems):
 
 ```bash
-scp -r {username}@m3.massive.org.au:{path_to_STARsolo_exportDir} .
+#!/bin/bash
+#SBATCH --account=mf33
+#SBATCH --no-requeue
+#SBATCH --ntasks=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH -t 4:00:00
+#SBATCH --partition=genomics
+#SBATCH --qos=genomics
+#SBATCH --job-name=scRNAseq_collect
+
+module load gnuparallel/20190122
+
+dir=""
+
+while read SRA; do
+  echo $SRA
+  exportDir="${dir}/export_files/${SRA}"
+  mkdir -p $exportDir
+
+  cp -r "${dir}/mapped_reads/${SRA}Solo.out/Gene" $exportDir
+  cp -r	"${dir}/mapped_reads/${SRA}Solo.out/Velocyto" $exportDir
+  cp -r	"${dir}/mapped_reads/${SRA}Solo.out/GeneFull_Ex50pAS" $exportDir
+
+done < "${dir}/Samplesheet.txt"
+
+# Gzip each file individually in a recursive manner through sub-folders
+cd "${dir}/export_files"; parallel -j8 gzip -r ::: *
+
+# Create a tarball of the output files for easier export
+tar -zcvf export_files.tar.gz export_files/
 ```
+
+The export tarball can then be exported from the cluster for downstream processing, quality control, and analysis. You can do this quickly by using an FTP client such as FileZilla.
