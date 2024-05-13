@@ -2,6 +2,7 @@
 
 - [Table of Contents](#table-of-contents)
 - [Mapping reads to the genome](#mapping-reads-to-the-genome)
+  - [FASTQ quality check](#fastq-quality-check)
   - [BD Rhapsody](#bd-rhapsody)
     - [BD Rhapsody Enhanced Beads](#bd-rhapsody-enhanced-beads)
     - [Original BD Rhapsody Beads](#original-bd-rhapsody-beads)
@@ -30,6 +31,19 @@ This process will be slightly different depending on the scRNAseq system you use
 * If your FASTQ files are already decompressed (i.e. `.fastq` instead of `.fastq.gz`), you can remove the `--readFilesCommand` line from your call to `STAR`. The `zcat` option below essentially allows a "preview" of the contents of a `gzip` file without actually decompressing it.
   * For gzipped files, you could also use `--readFilesCommand gunzip` to decompress everything first.
   * For bzip2-compressed files, you could use `--readFilesCommand bunzip2 -c` to decompress.
+
+### FASTQ quality check
+
+Before we run our samples through STARsolo, we will perform an extra FASTQ quality check with FastQC.
+
+```bash
+# Load the required modules
+module load fastqc
+module load gnuparallel
+
+# Run FastQC in parallel across all FASTQ files
+find "${FASTQ_DIR}" -name ".fastq.gz" | parallel -j 4 fastqc -o "${OUTPUT_DIR}" {}
+```
 
 ### BD Rhapsody
 
