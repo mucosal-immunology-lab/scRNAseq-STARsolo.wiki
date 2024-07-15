@@ -2,6 +2,7 @@
 - [Map reads to the genome](#map-reads-to-the-genome)
   - [Prepare your raw sequencing files :building\_construction:](#prepare-your-raw-sequencing-files-building_construction)
   - [Run the Nextflow pipeline :running:](#run-the-nextflow-pipeline-running)
+  - [Next steps :fast\_forward:](#next-steps-fast_forward)
 
 # Map reads to the genome
 
@@ -42,3 +43,7 @@ The guide will direct you through the process of:
   * Customising run parameters :gear:
 
 The pipeline outputs a `.tar.gz` archive containing all necessary export files for further data pre-processing, alongside MultiQC-collected FastQC reports (both pre- and post-TrimGalore!).
+
+## Next steps :fast_forward:
+
+Now that we have our `export_files.tar.gz` archive output from STARsolo, we can use these for further quality control pre-processing steps. Head over to [**Quality control**](./Quality-control) to get started.
