@@ -19,7 +19,7 @@ normalise_and_cluster <- function(srat, PCA_dims = 1:30, cluster_resolution = se
     FindClusters(resolution = cluster_resolution)
   # Save output
   if (!dir.exists(dirname(output_file))) {
-    dir.create(dirname(output_file))
+    dir.create(dirname(output_file), recursive = TRUE)
   }
   saveRDS(srat, output_file)
 }
