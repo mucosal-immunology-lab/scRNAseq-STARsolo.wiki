@@ -1,11 +1,11 @@
 ## Table of contents
 - [Map reads to the genome](#map-reads-to-the-genome)
-  - [Prepare your raw sequencing files](#prepare-your-raw-sequencing-files)
-  - [Run the Nextflow pipeline](#run-the-nextflow-pipeline)
+  - [Prepare your raw sequencing files :building\_construction:](#prepare-your-raw-sequencing-files-building_construction)
+  - [Run the Nextflow pipeline :running:](#run-the-nextflow-pipeline-running)
 
 # Map reads to the genome
 
-## Prepare your raw sequencing files
+## Prepare your raw sequencing files :building_construction:
 
 If you have data with multiple single-cell sequencing runs for the same samples, you first need to concatenate the `.fastq.gz` files to reduce them to a single forward and reverse reads pair. This can be achieved using a bash script for more complex examples, as shown below. This can also be particularly useful for publicly-available data where you may want to alter the sample name.
 
@@ -20,14 +20,14 @@ If you have data with multiple single-cell sequencing runs for the same samples,
 
 # Concatenate R1 and R2 files from the same samples
 cat SRR15859324_R1.fastq.gz SRR15859325_R1.fastq.gz SRR15859326_R1.fastq.gz SRR15859327_R1.fastq.gz > Healthy1_R1.fastq.gz
-cat SRR15859324_R2.fastq.gz SRR15859325_R1=2.fastq.gz SRR15859326_R2.fastq.gz SRR15859327_R2.fastq.gz > Healthy1_R2.fastq.gz
+cat SRR15859324_R2.fastq.gz SRR15859325_R2.fastq.gz SRR15859326_R2.fastq.gz SRR15859327_R2.fastq.gz > Healthy1_R2.fastq.gz
 
 cat SRR15859328_R1.fastq.gz SRR15859329_R1.fastq.gz > Smoker1_R1.fastq.gz
 cat SRR15859328_R2.fastq.gz SRR15859329_R2.fastq.gz > Smoker1_R2.fastq.gz
 # etc.
 ```
 
-## Run the Nextflow pipeline
+## Run the Nextflow pipeline :running:
 
 <div align="center">
 <img src="assets/images/nf-mucimmuno_scRNAseq-01.png" width=80%>
