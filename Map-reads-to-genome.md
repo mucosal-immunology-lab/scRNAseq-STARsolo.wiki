@@ -36,8 +36,9 @@ cat SRR15859328_R2.fastq.gz SRR15859329_R2.fastq.gz > Smoker1_R2.fastq.gz
 Next, head over to the guide for our [**nf-mucimmuno/scRNAseq**](https://github.com/mucosal-immunology-lab/nf-mucimmuno/tree/main/scRNAseq) Nextflow pipeline.
 
 The guide will direct you through the process of:
-* Retrieving your host genome and preparing a STAR genome index.
-* Preparing a sample sheet with required parameters.
-* Running the pipeline (to automate quality control and genome mapping steps).
+* Retrieving your host genome and preparing a STAR genome index :dna:
+* Preparing a sample sheet with required parameters :pencil:
+* Running the pipeline (to automate quality control and genome mapping steps) :running:
+  * Customising run parameters :gear:
 
 The pipeline outputs a `.tar.gz` archive containing all necessary export files for further data pre-processing, alongside MultiQC-collected FastQC reports (both pre- and post-TrimGalore!).
