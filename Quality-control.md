@@ -8,6 +8,8 @@
     - [Scuttle :crab:](#scuttle-crab)
     - [Perform filtering and assembly :broom::building\_construction:](#perform-filtering-and-assembly-broombuilding_construction)
     - [1.1) Prepare Seurat object for Velocyto data](#11-prepare-seurat-object-for-velocyto-data)
+  - [2) Basic clustering](#2-basic-clustering)
+    - [Normalise and cluster](#normalise-and-cluster)
 
 # Quality control
 
@@ -153,4 +155,61 @@ srat_spliced <- assemble_Velocyto_Seurat(export_directory = here('input', '01_sc
                                          output_file = here('output', '01_Preprocessing', 'srat_spliced_step1.1.rds'),
                                          project_name = 'Silicosis Project',
                                          cores = 4)
+```
+
+## 2) Basic clustering
+
+We will now normalise our data using SCTransform from the Seurat package, and run PCA and UMAP calculations, followed by cluster detection.
+
+* scTransform is a modeling framework for the normalization and variance stabilization of molecular count data from scRNA-seq experiments. It omits the need for heuristic steps including pseudocount addition or log-transformation and improves common downstream analytical tasks such as variable gene selection, dimensional reduction, and differential expression.
+* **We will make use the updated scTransform version 2, which is the default in Seurat v5.**
+
+An R script with the functions to handle this step is available here: [2_Basic_Clustering.R](./assets/scripts/01_Preprocessing/2_Basic_Clustering.R).
+
+### Normalise and cluster
+
+The R function `normalise_and_cluster()` will run scTransform normalisation of the input Seurat object, PCA and UMAP calculations, and detection of clusters. By default, the function will run the `Seurat::FindClusters()` function for resolutions between 0.5 &ndash; 5, at intervals of 0.5.
+
+**Function options**
+
+| Parameter | Description |
+| --- | --- |
+| `srat` | An input Seurat object |
+| `PCA_dims` | The PCA dimensions to use. (Default: `1:30`) |
+| `cluster_resolution` | Resolutions at which to detect clusters &ndash; either a single value, or a sequence. (Default: `seq(0.5, 5, 0.5)`) |
+| `output_file` | The file path of the Seurat RDS output (recommended value shown below). |
+
+```R
+# Load the required packages (ensure you have BiocManager and pacman installed)
+pkgs <- c('here', 'Seurat', 'dplyr', 'doParallel', 'ggplot2', 'ggpubr')
+pacman::p_load(char = pkgs)
+
+# Load the script file
+source(here('script', '01_Preprocessing', '2_Basic_Clustering.R'))
+
+# Retrieve Seurat from previous step
+srat <- readRDS(here('output', '01_Preprocessing', 'srat_step1.rds'))
+
+# Normalise and find clusters
+srat <- normalise_and_cluster(srat,
+                              PCA_dims = 1:30,
+                              cluster_resolution = seq(0.5, 5, 5),
+                              output_file = here('output', '01_Preprocessing', 'srat_step2.rds'))
+
+# Prepare a DimPlot for each resolution to determine appropriate level for annotation
+cluster_res_plots <- foreach(i = seq(0.5, 5, 0.5)) %do% {
+    DimPlot(srat, 
+            group.by = paste0('SCT_snn_res.', i), 
+            label = TRUE, 
+            label.size = 2) +
+        theme_pubr(base_size = 6, legend = 'none')
+}
+
+# Save DimPlots to file (create directory if missing)
+output_file <- here('figures', '01_Preprocessing', '2_cluster_resolution.png')
+if(!dir.exists(dirname(output_file))) {
+    dir.create(dirname(output_file), recursive = TRUE)
+}
+ggsave(output_file, ggarrange(plotlist = cluster_res_plots, nrow = 2, ncol = 5),
+       width = 30, height = 12, units = 'cm')
 ```
