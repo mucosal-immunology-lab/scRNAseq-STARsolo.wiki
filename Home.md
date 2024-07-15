@@ -7,8 +7,10 @@ We also cover how to download publicly available scRNAseq data from the SRA data
 ## Steps
 
 1) **[Downloading publicly available scRNAseq data](./Download-public-scRNAseq-data)**: a guide to downloading data from the NCBI SRA database using the SRA Toolkit.
-2) **[Mapping reads to the genome](./Map-reads-to-genome)**: Use our Nextflow pipeline &ndash; **nf-mucimmuno/scRNAseq** &ndash; to run quality control steps (FastQC and TrimGalore!) on raw sequencing reads, followed by mapping to the host genome using STARsolo.
+2) **[Mapping reads to the genome](./Map-reads-to-genome)**: use our Nextflow pipeline &ndash; **nf-mucimmuno/scRNAseq** &ndash; to run quality control steps (FastQC and TrimGalore!) on raw sequencing reads, followed by mapping to the host genome using STARsolo.
 
 <div align="center">
 <img src="assets/images/nf-mucimmuno_scRNAseq-01.png" width=80%>
 </div>
+
+3) **[Quality control](./Quality-control)**: continue with data pre-processing, using the outputs from STARsolo.
