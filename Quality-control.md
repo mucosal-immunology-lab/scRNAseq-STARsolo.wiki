@@ -326,7 +326,7 @@ remotes::install_github('samuel-marsh/scCustomize')
 
 # Load the required packages (ensure you have BiocManager and pacman installed)
 pkgs <- c('here', 'Seurat', 'parallel', 'doParallel', 'readr',
-          'DoubletFinder', 'scCustomize')
+          'DoubletFinder', 'scCustomize', 'stringr')
 pacman::p_load(char = pkgs)
 
 # Load the script file
