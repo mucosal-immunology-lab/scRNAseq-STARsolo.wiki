@@ -10,6 +10,14 @@
     - [1.1) Prepare Seurat object for Velocyto data](#11-prepare-seurat-object-for-velocyto-data)
   - [2) Basic clustering](#2-basic-clustering)
     - [Normalise and cluster](#normalise-and-cluster)
+    - [ScType auto-annotation](#sctype-auto-annotation)
+  - [3) Doublet detection](#3-doublet-detection)
+    - [Run DoubletFilter](#run-doubletfilter)
+    - [Inspect doublet distribution](#inspect-doublet-distribution)
+  - [4) Remove doublets and lowly-expressed genes](#4-remove-doublets-and-lowly-expressed-genes)
+  - [5) Batch correction](#5-batch-correction)
+    - [5.1) FastMNN](#51-fastmnn)
+    - [5.2) Harmony](#52-harmony)
 
 # Quality control
 
@@ -108,7 +116,7 @@ The R function `filter_and_assemble_Seurat()` will create a Seurat object for ea
 
 ```R
 # Load the required packages (ensure you have BiocManager and pacman installed)
-pkgs <- ('Seurat', 'doParallel', 'dplyr', 'data.table', 'here', 'Matrix', 'scuttle', 'SingleCellExperiment')
+pkgs <- c('Seurat', 'doParallel', 'dplyr', 'data.table', 'here', 'Matrix', 'scuttle', 'SingleCellExperiment')
 pacman::p_load(char = pkgs)
 
 # Load the script file
@@ -213,3 +221,240 @@ if(!dir.exists(dirname(output_file))) {
 ggsave(output_file, ggarrange(plotlist = cluster_res_plots, nrow = 2, ncol = 5),
        width = 30, height = 12, units = 'cm')
 ```
+
+### ScType auto-annotation
+
+Next we can run [ScType](https://github.com/IanevskiAleksandr/sc-type) &ndash; this is a quick auto-annotation tool that uses marker genes. By default, the tool developers provide marker genes for a broad range of human cell types. However, this can in theory be adapted to any organism and any cell type with a custom marker set.
+
+Once we have our gene set list prepared, shown below, the `auto_annotate()` function provided in `2_Basic_Clustering.R` will run ScType and add the annotations to the Seurat object.
+
+**Function options**
+
+| Parameter | Description |
+| --- | --- |
+| `srat` | The input Seurat object |
+| `assay` | The name of the assay object you want to use for running ScType (default: `'SCT'`) |
+| `gene_set_list` | A prepared ScType-formatted gene set list |
+| `clusters` | The clusters to apply the ScType method - e.g. the names of one of clusters you identified above, such as `SCT_snn_res.1` |
+
+```R
+# Load the required packages (ensure you have BiocManager and pacman installed)
+pkgs <- c('here', 'Seurat', 'dplyr', 'ggplot2', 'ggpubr')
+pacman::p_load(char = pkgs)
+
+# Load the script file
+source(here('script', '01_Preprocessing', '2_Basic_Clustering.R'))
+
+# Retrieve Seurat from previous step
+srat <- readRDS(here('output', '01_Preprocessing', 'srat_step2.rds'))
+
+# Load the gene set preparation function
+source("https://raw.githubusercontent.com/IanevskiAleksandr/sc-type/master/R/gene_sets_prepare.R")
+
+# Load the cell type annotation function
+source("https://raw.githubusercontent.com/IanevskiAleksandr/sc-type/master/R/sctype_score_.R")
+
+# Load the ScType database (HUMAN genes - you can substitute for your own list)
+db <- 'https://raw.githubusercontent.com/IanevskiAleksandr/sc-type/master/ScTypeDB_full.xlsx'
+tissue <- c('Lung', 'Immune system')
+gs_list <- gene_sets_prepare(db, tissue)
+
+# Run the auto-annotation of the Seurat object
+srat <- auto_annotate(srat, 
+                      assay = 'SCT', 
+                      gene_set_list = gs_list, 
+                      clusters = 'SCT_snn_res.1')
+
+# Plot the result
+DimPlot(srat, 
+        reduction = 'umap', 
+        label = TRUE, 
+        repel = TRUE, 
+        group.by = 'Auto_Annotate') +
+  theme_pubr(legend = 'right')
+
+# Save the resulting Seurat to file
+saveRDS(srat, here('output', '01_Preprocessing', 'srat_step2.1.rds'))
+```
+
+<div align="center">
+<img src="assets/images/auto_annotate.png" width=80%>
+</div>
+
+It is important to note that the **automatic annotations can indeed be incorrect**, and could be influenced by other factors, such as doublets and batch effects to name just two. This is highlighted in the plot below, which shows that all cells are CD45+ cells (*PTPRC* is the human CD45 gene), despite the fact ScType identified fibroblasts and alveolar epithelial cells. Instead, these annotations are designed to offer a broad idea as to what cell types are likely present &ndash; other quick checks can include checking *EPCAM* for epithelial cells and *PTPRC* (CD45) for immune cells.
+
+<div align="center">
+<img src="assets/images/epcam_cd45.png" width=80%>
+</div>
+
+## 3) Doublet detection
+
+Doublets are instances where two or more cells were encapsulated within a single well/droplet and therefore sequenced together, resulting in a combined gene expression profile. There are a few important reasons we require doublet filtering:
+
+* **Preventing misclassification**: doublets can be mistaken for unique cell types or states, confounding interpretation downstream.
+* **Enhancing data quality**: removing doublets improves the overall data quality by ensuring that each gene expression profile corresponds to a single cell.
+* **Improving clustering and dimensionality reduction**: doublets can introduce noise and artifacts into clustering algorithms and dimensionality reduction techniques, potentially skewing results.
+* **Ensuring accurate marker identification**: doublets can distort identification of marker genes specific to certain cell types, affecting characterisation of these cell populations.
+
+### Run DoubletFilter
+
+In order to remove these, we provide a script [`3_Doublet_Filtering.R`](assets/scripts/01_Preprocessing/3_Doublet_Filtering.R) that contains a function called `run_DoubletFinder_per_library()` that will identify doublets. 
+
+As the name suggests, this is a wrapper function around the popular [DoubletFilter](https://github.com/chris-mcginnis-ucsf/DoubletFinder) R package *(image below is from their GitHub page)*. It handles the data preparation, parameter selection, and remerging of data for multiple library preparations. 
+
+<img src="assets/images/DoubletFinderOverview.png">
+
+This function requires a high degree of memory to run as a result of multiple SCTransform normalisation tasks &ndash; this is compounded further if you choose to run the function in parallel. Therefore, this is a task probably best run on the M3 MASSIVE cluster.
+
+**Function options**
+
+| Parameter | Description |
+| --- | --- |
+| `srat_file_path` | The file path to Seurat `.rds` object &ndash; in most cases this will be the output from Step 2 (or 2.1 if you ran the auto-annotation step) |
+| `output_file` | The file path for the output Seurat object |
+| `library_ids` | A character vector of the library run names to be run. These will be used to subset the Seurat object in order to run doublet filtering for each library separately |
+| `library_subset_var` | The metadata variable that contains the library IDs you set above. Unless you specifically set another variable, this is probably just called `'sample'`, and was set when merging your individual Seurat runs. (Default: `'sample'`) |
+| `resolution` | The resolution for finding clusters prior to pK identification (used for automated no ground-truth parameter selection). (Default: `5`) |
+| `min_pc2` | Optional setting to override using the number of significant principle components for PCA and UMAP calculation, also prior to pK identification. (Default: `NULL`) |
+| `project_name` | A name for the Seurat object. (Default: `'Project'`) |
+| `cores` | The number of cores to be used for parallel processing. (Default: `1`) |
+
+```R
+# Install non-CRAN/Bioconductor packages
+remotes::install_github('chris-mcginnis-ucsf/DoubletFinder')
+remotes::install_github('samuel-marsh/scCustomize')
+
+# Load the required packages (ensure you have BiocManager and pacman installed)
+pkgs <- c('here', 'Seurat', 'parallel', 'doParallel', 'readr',
+          'DoubletFinder', 'scCustomize')
+pacman::p_load(char = pkgs)
+
+# Load the script file
+source(here('script', '01_Preprocessing', '3_Doublet_Filtering.R'))
+
+# Run custom DoubletFinder function to process each library independently
+run_DoubletFinder_per_library(srat_file_path = here('output', '01_Preprocessing', 'srat_step2.1.rds'), 
+                              output_file = here('output', '01_Preprocessing', 'srat_step3.rds'),
+                              library_ids = library_ids, 
+                              library_subset_var = 'sample',
+                              resolution = 5,
+                              project_name = 'Silicosis',
+                              cores = 4)
+```
+
+### Inspect doublet distribution
+
+From here, we can visualise the distribution of doublets on a UMAP plot.
+
+```R
+# Load the required packages (ensure you have BiocManager and pacman installed)
+pkgs <- c('here', 'Seurat', 'dplyr', 'ggplot2', 'ggpubr')
+pacman::p_load(char = pkgs)
+
+# Recover the Seurat object
+srat <- readRDS(here('output', '01_Preprocessing', 'srat_step3.rds'))
+
+# Perform PCA and UMAP calculations
+srat <- SCTransform(srat) %>%
+  RunPCA(srat) %>%
+  RunUMAP(srat, dims = 1:30)
+
+# Plot the UMAP to visualise doublets
+p <- DimPlot(srat, reduction = 'umap', 
+             label = FALSE, group.by = 'Doublets', 
+             cols = c('darkred', 'grey60')) +
+        theme_pubr(legend = 'right')
+ggsave(here('figures', '01_Preprocessing', '3_doublet_plot.png'), 
+       p, width = 20, height = 18, units = 'cm')
+```
+
+<div align="center">
+<img src="assets/images/doublet_plot.png" width=80%>
+</div>
+
+## 4) Remove doublets and lowly-expressed genes
+
+We should now remove the identified doublets. While we are doing this we can also remove lowly expressed genes. For example, by default, the `keep_singlets()` function in the script file [`4_Remove_Doublets.R`](assets/scripts/01_Preprocessing/4_Remove_Doublets.R) will remove genes that are not expressed in at least 3 cells.
+
+**Function options**
+
+| Parameter | Description |
+| --- | --- |
+| `srat` | The input Seurat object |
+| `min_gene_count` | The number of cells a gene should be expressed in to be retained |
+| `PCA_dims` | The PCA dimensions to use. (Default: `1:30`) |
+| `cluster_resolution` | Resolutions at which to detect clusters &ndash; either a single value, or a sequence. (Default: `seq(0.5, 5, 0.5)`) |
+| `output_file` | The file path of the Seurat RDS output (recommended value shown below). |
+
+```R
+# Load the required packages (ensure you have BiocManager and pacman installed)
+pkgs <- c('here', 'Seurat', 'dplyr')
+pacman::p_load(char = pkgs)
+
+# Retrieve script
+source(here('scripts', '01_Preprocessing', '4_Remove_Doublets.R'))
+
+# Recover Seurat object
+srat <- readRDS(here('output', '01_Preprocessing', 'srat_step3.rds'))
+
+# Remove doublets
+keep_singlets(srat,
+              min_gene_count = 3, 
+              PCA_dims = 1:30, 
+              cluster_resolution = seq(0.5, 5, 0.5),
+              output_file = here('output', '01_Preprocessing', 'srat_step4.rds'))
+```
+
+## 5) Batch correction
+
+There are 3 main types of batch correction:
+
+1) Correction based on gene expression
+2) Correction based on embedding
+3) Correction based on integrating graphs
+
+While the first option generally loses a lot of biological information, the latter two seem to perform well - the best option will however we data-dependent. 
+
+Some examples of these approaches, along with a good summary can be found in this paper: https://www.nature.com/articles/s41592-021-01336-8.
+The paper also reported the development of a snakemake pipeline for testing multiple methods on a single dataset (which has not been trialed by our lab to date).
+
+For now, we will cover two embedding-based approaches: **FastMNN** and **Harmony**. The `RunFastMNN()` function from SeuratWrappers seems to have an [issue](https://github.com/satijalab/seurat-wrappers/issues/159) running, at least on Linux systems, so we have rewritten it slightly to hopefully address the problem. It is provided here in [`5_Batch_Correction.R`](assets/scripts/01_Preprocessing/5_Batch_Correction.R) as `run_FastMNN()`.
+
+These steps are typically very memory intensive, particularly with larger numbers of runs. We will also place the outputs in a new folder to keep our outputs organised.
+
+### 5.1) FastMNN
+
+In preparation for FastMNN batch correction, you need to split your Seurat object by some metadata feature you wish to correct for. Here we are correcting for library differences, but this could be any categorical metadata value you need to correct for.
+
+The `features` argument of `run_FastMNN()` sets the number of highly variable features that should be used for batch correction.
+
+When running the UMAP set, it is wise to set the `reduction.name` to something other than `'umap'`. This way you won't lose the original UMAP which can be useful for comparison.
+
+```R
+# Load the required packages (ensure you have BiocManager and pacman installed)
+pkgs <- c('here', 'Seurat', 'dplyr', 'batchelor', 'SummarizedExperiment')
+pacman::p_load(char = pkgs)
+
+# Retrieve script
+source(here('scripts', '01_Preprocessing', '5_Batch_Correction.R'))
+
+# Recover Seurat object
+srat <- readRDS(here('output', '01_Preprocessing', 'srat_step4.rds'))
+
+# Run FastMNN batch correction
+srat <- srat %>%
+  SplitObject(split.by = 'sample') %>%
+  run_FastMNN(assay = 'SCT', features = 2000) %>%
+  RunUMAP(reduction = 'mnn', assay = 'SCT', dims = 1:30, reduction.name = 'mnn_umap') %>%
+  FindNeighbors(reduction = 'mnn', dims = 1:30) %>%
+  FindClusters()
+
+# Save the corrected Seurat, creating the batch correction folder if needed
+output_file <- here('output', '02_BatchCorrection', 'srat_step5_FastMNN.rds')
+if(!dir.exists(dirname(output_file))) {
+    dir.create(dirname(output_file), recursive = TRUE)
+}
+saveRDS(srat, output_file)
+```
+
+### 5.2) Harmony
