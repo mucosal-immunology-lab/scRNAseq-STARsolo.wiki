@@ -24,6 +24,7 @@ run_DoubletFinder_per_library <- function(srat_file_path, output_file, library_i
   DoubletFinder_single_library <- function(srat_file_path, seq_id, library_subset_var = 'sample', resolution = 5, min_pc2 = NULL) {
     # Set the seed
     set.seed(2024)
+    options(Seurat.object.assay.version = "v3")
     # Load in the Seurat object
     srat <- readRDS(srat_file_path)
     cells_to_keep <- srat@meta.data[[library_subset_var]] == seq_id

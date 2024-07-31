@@ -12,6 +12,7 @@ keep_singlets <- function(srat, min_gene_count = 3, PCA_dims = 1:30,
   gene_filter <- rowSums(counts > 0) # check how many cells have non-zero expression for each gene
   gene_filter <- gene_filter > 3
   counts <- counts[gene_filter, ]
+  options(Seurat.object.assay.version = "v3")
   srat <- CreateSeuratObject(counts = counts, meta.data = srat@meta.data)
   rm(list = setdiff(ls(), c('srat', 'PCA_dims', 'cluster_resolution', 'output_file')))
   gc()
